@@ -1,0 +1,121 @@
+# Builds a Flutter iOS app on a Microsoft-hosted Mac, signs it, and uploads it to TestFlight.
+# Change: the branch, the variable group name, flutterVersion and the profile file name.
+trigger:
+  - release
+
+variables:
+  - group: ios                     # see "Azure DevOps setup" in README.md
+  - name: flutterVersion
+    value: '3.32.8'                # the version your app builds with locally
+  - name: buildNumber
+    value: $(Build.BuildId)        # always goes up, so Apple never sees a repeated build number
+
+jobs:
+  - job: ios
+    displayName: Build, sign and upload iOS
+    pool:
+      vmImage: macOS-26
+    steps:
+      # 1. Use the newest Xcode on the agent, and stop early if it is older than 26
+      - script: |
+          set -euo pipefail
+          XCODE=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1 || true)
+          if [ -z "$XCODE" ]; then
+            echo "##vso[task.logissue type=error]No Xcode 26+ found on this agent image"
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          xcrun --show-sdk-version --sdk iphoneos
+        displayName: Select Xcode
+
+      # 2. Flutter
+      - template: setup_flutter.yml
+
+      # 3. Signing. These two tasks set APPLE_CERTIFICATE_SIGNING_IDENTITY and APPLE_PROV_PROFILE_UUID
+      - task: InstallAppleCertificate@2
+        inputs:
+          certSecureFile: distribution.p12
+          certPwd: $(CERT_PASSWORD)
+
+      - task: InstallAppleProvisioningProfile@1
+        inputs:
+          provisioningProfileLocation: secureFiles
+          provProfileSecureFile: MyApp_AppStore_Profile.mobileprovision
+
+      # 4. Build, archive with manual signing, export the .ipa
+      - script: |
+          set -euo pipefail
+
+          # First build creates ios/Flutter/Generated.xcconfig, which CocoaPods needs
+          flutter build ios --release --no-pub --no-codesign --build-number=$(buildNumber)
+
+          cd ios
+          rm -rf Pods Podfile.lock
+          pod install --repo-update
+          cd ..
+
+          flutter build ios --release --no-codesign --build-number=$(buildNumber)
+
+          xcodebuild archive \
+            -workspace ios/Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -destination generic/platform=iOS \
+            -archivePath build/ios/Runner.xcarchive \
+            CODE_SIGN_STYLE=Manual \
+            PROVISIONING_PROFILE_SPECIFIER="$(APPLE_PROV_PROFILE_UUID)" \
+            CODE_SIGN_IDENTITY="$(APPLE_CERTIFICATE_SIGNING_IDENTITY)" \
+            DEVELOPMENT_TEAM="$(APPLE_TEAM_ID)" \
+            CURRENT_PROJECT_VERSION=$(buildNumber)
+
+          xcodebuild -exportArchive \
+            -archivePath build/ios/Runner.xcarchive \
+            -exportPath build/ios/ipa \
+            -exportOptionsPlist ios/ExportOptions.plist
+        displayName: Build and sign
+
+      # 5. Keep the .ipa with the run
+      - task: CopyFiles@2
+        inputs:
+          Contents: 'build/ios/ipa/*.ipa'
+          TargetFolder: $(Build.ArtifactStagingDirectory)
+          flattenFolders: true
+
+      - task: PublishBuildArtifacts@1
+        inputs:
+          PathtoPublish: $(Build.ArtifactStagingDirectory)
+          ArtifactName: iOS
+
+      # 6. Upload to TestFlight
+      - task: DownloadSecureFile@1
+        name: ascKey
+        inputs:
+          secureFile: AuthKey_$(ASC_API_KEY_ID).p8
+
+      - script: |
+          set -eo pipefail
+          mkdir -p ~/.private_keys
+          cp "$(ascKey.secureFilePath)" ~/.private_keys/
+
+          SHORT_VERSION=$(sed -nE 's/^version:[[:space:]]*([0-9.]+).*/\1/p' pubspec.yaml)
+          IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          echo "Uploading $IPA, version $SHORT_VERSION ($(buildNumber))"
+
+          # --bundle-version must match the number the .ipa was built with
+          xcrun altool --upload-package "$IPA" \
+            --type ios \
+            --apple-id "$(ASC_APP_ID)" \
+            --bundle-id "$(BUNDLE_ID)" \
+            --bundle-version "$(buildNumber)" \
+            --bundle-short-version-string "$SHORT_VERSION" \
+            --apiKey "$(ASC_API_KEY_ID)" \
+            --apiIssuer "$(ASC_API_ISSUER_ID)" 2>&1 | tee altool.log
+
+          # Also check the text, in case altool reports a failure but exits with 0.
+          # Its success message contains "no errors", so that line is ignored.
+          if grep -viE "no errors" altool.log | grep -qiE "error|failed"; then
+            echo "##vso[task.logissue type=error]Upload failed, see the log above"
+            exit 1
+          fi
+        displayName: Upload to TestFlight

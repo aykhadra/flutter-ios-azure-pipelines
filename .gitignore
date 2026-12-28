@@ -1,0 +1,9 @@
+# Signing files never go in Git
+*.p12
+*.p8
+*.key
+*.pem
+*.cer
+*.csr
+*.certSigningRequest
+*.mobileprovision

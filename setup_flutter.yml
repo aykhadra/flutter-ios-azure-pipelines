@@ -1,0 +1,15 @@
+# Installs the Flutter version set in azure-pipelines.yml, then restores packages.
+steps:
+  - script: |
+      set -euo pipefail
+      curl -sSfLO "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_$(flutterVersion)-stable.zip"
+      unzip -q "flutter_macos_$(flutterVersion)-stable.zip"
+      echo "##vso[task.prependpath]$(pwd)/flutter/bin"
+    displayName: Install Flutter $(flutterVersion)
+
+  - script: |
+      set -euo pipefail
+      flutter --version
+      flutter config --no-analytics
+      flutter pub get
+    displayName: Flutter pub get
