@@ -7,10 +7,10 @@ on a Mac that Microsoft hosts.
 
 ```mermaid
 flowchart LR
-    A["Your Windows PC<br/>write code, push"] --> B["Azure DevOps<br/>starts the pipeline"]
+    A["Windows PC<br/>push your code"] --> B["Azure DevOps<br/>starts the pipeline"]
     B --> C["Mac hosted by Microsoft<br/>build and sign"]
     C --> D["TestFlight<br/>testers install the app"]
-    K["Certificate, profile<br/>and upload key"] -. "stored once in Azure" .-> B
+    K["Signing files<br/>and upload key"] -. "stored once in Azure" .-> B
 ```
 
 **Last tested: 28 December 2026** on a real production app: macOS 26.7, Xcode 26.6, Flutter 3.32.8. The run took
