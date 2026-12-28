@@ -14,7 +14,7 @@ flowchart LR
 ```
 
 **Last tested: 28 December 2026** on a real production app: macOS 26.7, Xcode 26.6, Flutter 3.32.8. The run took
-47 minutes, 37 of them building and signing. [What was tested, exactly](#what-was-tested).
+45 minutes, 35 of them building and signing. [What was tested, exactly](#what-was-tested).
 
 ## What's here
 
@@ -177,11 +177,11 @@ The pipeline picks Xcode 27 by itself once the agent image has it. You may need 
 
 I'd rather be exact about this:
 
-- **Ran successfully on 28 December 2026:** choosing Xcode, Flutter install, manual signing, archive, export, and the
-  upload to TestFlight.
-- **Changed since that run:** I removed debug output and extra clean-up (including deleting `Podfile.lock`, so if you
-  commit one, it's used), turned off pull request builds, shortened the Flutter install, and renamed
-  the variables. The profile ID now comes from the Azure task instead of a variable I kept by hand. These exact files haven't had their own run yet.
+- **Ran successfully on 28 December 2026:** the pipeline files in this repository, from choosing Xcode to the upload to
+  TestFlight.
+- **Different in that run:** I started it by hand from a test branch. The app's IDs and the upload key's IDs were set in
+  the pipeline file instead of the variable group. I also deleted an outdated `ios/Podfile.lock` first, so a build that
+  uses a committed one wasn't tested.
 - **Certificate commands:** checked on Windows with OpenSSL 3.5 and a dummy certificate. The successful run used a
   certificate that already existed.
 - **Probably not needed:** the pipeline runs `flutter build ios` twice, as the tested one does. Removing the first may
