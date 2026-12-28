@@ -1,11 +1,11 @@
 <div dir="rtl">
 
-# رفع تطبيق Flutter على TestFlight من Windows
+# رفع تطبيق Flutter إلى TestFlight من Windows
 
 [English](README.md)
 
-لا تحتاج إلى جهاز Mac. تُنشئ شهادة التوقيع على Windows، ثم يتولى Azure DevOps بناء التطبيق وتوقيعه ورفعه على جهاز Mac
-تستضيفه Microsoft.
+هذا الدليل لمن يطور تطبيقات Flutter على Windows ولا يملك جهاز Mac. تجهز ملفات التوقيع مرة واحدة، وبعدها يتولى Azure DevOps
+بناء كل إصدار جديد وتوقيعه ورفعه إلى TestFlight، على جهاز Mac توفره Microsoft.
 
 </div>
 
@@ -14,35 +14,37 @@ flowchart RL
     A["Windows<br/>كتابة الكود ورفعه"] --> B["Azure DevOps<br/>يبدأ التشغيل"]
     B --> C["Mac<br/>البناء والتوقيع"]
     C --> D["TestFlight<br/>تثبيت التطبيق وتجربته"]
-    K["ملفات التوقيع<br/>ومفتاح الرفع"] -. "تُحفظ مرة واحدة" .-> B
+    K["ملفات التوقيع<br/>ومفتاح الرفع"] -. "مرة واحدة فقط" .-> B
 ```
 
 <div dir="rtl">
 
-**آخر تجربة: 28 ديسمبر 2026** على تطبيق حقيقي منشور، باستخدام macOS 26.7 وXcode 26.6 وFlutter 3.32.8. استغرق التشغيل 47
-دقيقة، منها 37 للبناء والتوقيع. التفاصيل في قسم «ما الذي جُرّب فعلًا» آخر الصفحة.
+**آخر تجربة: 28 ديسمبر 2026** على تطبيق حقيقي منشور، باستخدام macOS 26.7 وXcode 26.6 وFlutter 3.32.8. استغرقت العملية كلها
+47 دقيقة، منها 37 دقيقة للبناء والتوقيع. التفاصيل في آخر الصفحة، في قسم «ما جربته وما لم أجربه».
 
 ## الملفات
 
-| الملف | أين تضعه |
+| الملف | مكانه |
 |---|---|
-| `azure-pipelines.yml` | في المجلد الرئيسي لمشروع Flutter |
-| `setup_flutter.yml` | في المجلد الرئيسي لمشروع Flutter |
-| `ios/ExportOptions.plist` | في مجلد `ios` داخل مشروعك |
+| `azure-pipelines.yml` | المجلد الرئيسي لمشروع Flutter |
+| `setup_flutter.yml` | المجلد الرئيسي لمشروع Flutter |
+| `ios/ExportOptions.plist` | مجلد `ios` داخل المشروع |
 
-## 1. ما تحتاجه قبل البدء
+## 1. قبل أن تبدأ
 
-- اشتراك في **Apple Developer Program** (مدفوع سنويًا).
-- صلاحية **Account Holder** أو **Admin** في هذا الاشتراك. إن لم تكن لديك، فاطلب من صاحبها تنفيذ الخطوات من 2 إلى 4.
-- حساب ومشروع على **Azure DevOps** فيه كود التطبيق. قد تحتاج الحسابات الجديدة أولًا إلى
-  [طلب الأجهزة المجانية](https://learn.microsoft.com/azure/devops/pipelines/licensing/concurrent-jobs).
-- على Windows: برنامج Flutter و**OpenSSL**. يأتي OpenSSL مع Git for Windows، لذلك نفّذ الأوامر التالية في **Git Bash**.
+تحتاج إلى:
 
-## 2. إنشاء الشهادة على Windows
+- اشتراك في **Apple Developer Program**، وهو اشتراك سنوي مدفوع.
+- صلاحية **Account Holder** أو **Admin** في هذا الاشتراك. إذا لم تكن لديك، فاطلب ممن يملكها تنفيذ الخطوات 2 و3 و4.
+- مشروع على **Azure DevOps** فيه كود التطبيق. إذا كان حسابك جديدا، فقد يلزمك أولا
+  [طلب تفعيل الأجهزة المجانية](https://learn.microsoft.com/azure/devops/pipelines/licensing/concurrent-jobs).
+- برنامج Flutter و**OpenSSL** على جهازك. يأتي OpenSSL مع Git for Windows، لذلك اكتب كل أوامر هذا الدليل في **Git Bash**.
 
-أنشئ مجلدًا لهذه الملفات خارج مجلد المشروع.
+## 2. إنشاء شهادة التوقيع
 
-**أنشئ المفتاح الخاص وطلب الشهادة:**
+أنشئ مجلدا جديدا خارج مجلد المشروع، واكتب الأوامر التالية من داخله.
+
+**أولا: المفتاح الخاص وطلب الشهادة**
 
 </div>
 
@@ -54,16 +56,21 @@ openssl req -new -newkey rsa:2048 -nodes -keyout private.key -out ios.certSignin
 
 سيسألك الأمر عن الاسم والبريد والدولة. اترك خانة challenge password فارغة.
 
-**احصل على الشهادة من Apple:** افتح صفحة [Certificates](https://developer.apple.com/account/resources/certificates)
-واضغط **+** ثم اختر **Apple Distribution**. ارفع الملف `ios.certSigningRequest` ونزّل الشهادة باسم `distribution.cer`.
+**ثانيا: الشهادة من Apple**
 
-> تسمح Apple بشهادة Apple Distribution واحدة لكل فريق. إن كانت لدى فريقك شهادة فلا تُلغها، بل اطلب ملف `p12` الخاص بها
-> وكلمة مروره، وانتقل إلى الخطوة 3.
+1. افتح صفحة [Certificates](https://developer.apple.com/account/resources/certificates) واضغط **+**.
+2. اختر **Apple Distribution**، ثم ارفع الملف `ios.certSigningRequest`.
+3. احفظ الشهادة في المجلد نفسه باسم `distribution.cer`.
 
-**نزّل شهادة Apple الوسيطة** (Worldwide Developer Relations، الإصدار **G3**) من
-[صفحة شهادات Apple](https://www.apple.com/certificateauthority/) باسم `AppleWWDRCAG3.cer`.
+> تسمح Apple بشهادة Apple Distribution واحدة لكل فريق. إذا كان لدى فريقك شهادة، فلا تلغها. اطلب ملف `p12` الخاص بها مع كلمة
+> مروره، وانتقل إلى الخطوة 3.
 
-**اجمع كل ذلك في ملف `p12` واحد:**
+**ثالثا: شهادة Apple الوسيطة**
+
+من [صفحة شهادات Apple](https://www.apple.com/certificateauthority/) اختر شهادة Worldwide Developer Relations، الإصدار **G3**،
+واحفظها في المجلد نفسه باسم `AppleWWDRCAG3.cer`.
+
+**رابعا: جمع الشهادتين والمفتاح في ملف `p12` واحد**
 
 </div>
 
@@ -78,10 +85,12 @@ openssl pkcs12 -export -inkey private.key -in distribution.pem -certfile AppleWW
 
 <div dir="rtl">
 
-اختر كلمة مرور عندما يطلبها الأمر. الخيارات الثلاثة في السطر الأوسط مهمة: من دونها يستخدم OpenSSL 3 تشفيرًا أحدث قد يرفضه
-جهاز Mac برسالة `MAC verification failed`.
+سيطلب منك الأمر الأخير كلمة مرور للملف، فاختر واحدة واحتفظ بها.
 
-**تأكد من الملف واعرف تاريخ انتهاء الشهادة:**
+لا تحذف الخيارات الثلاثة في السطر الأوسط. من دونها يستخدم OpenSSL 3 تشفيرا أحدث قد يرفضه جهاز Mac، وتظهر لك رسالة
+`MAC verification failed`.
+
+**خامسا: فحص الملف ومعرفة تاريخ انتهاء الشهادة**
 
 </div>
 
@@ -92,109 +101,118 @@ openssl x509 -in distribution.pem -noout -enddate
 
 <div dir="rtl">
 
-سجّل تاريخ الانتهاء في تقويمك. احفظ `private.key` وملف `p12` في مكان آمن، ولا تضعهما في Git أبدًا.
+أضف تاريخ الانتهاء إلى تقويمك. واحفظ `private.key` وملف `p12` في مكان آمن، ولا تضعهما في Git أبدا.
 
-## 3. إعداد التطبيق عند Apple
+## 3. إعداد التطبيق لدى Apple
 
-1. **App ID:** من صفحة [Identifiers](https://developer.apple.com/account/resources/identifiers) سجّل bundle ID لتطبيقك،
-   مثل `com.example.myapp`، مع الصلاحيات التي يستخدمها.
-2. **Provisioning profile:** من صفحة [Profiles](https://developer.apple.com/account/resources/profiles) أنشئ ملفًا من نوع
-   **App Store Connect** لهذا التطبيق وهذه الشهادة. سمّه `MyApp_AppStore_Profile` ونزّله.
-3. **سجل التطبيق:** أنشئ التطبيق في [App Store Connect](https://appstoreconnect.apple.com) إن لم يكن موجودًا، واحفظ رقم
-   **Apple ID** الخاص به من صفحة App Information.
+1. **App ID:** من صفحة [Identifiers](https://developer.apple.com/account/resources/identifiers) أضف bundle ID لتطبيقك، مثل
+   `com.example.myapp`، واختر الصلاحيات التي يستخدمها التطبيق.
+2. **Provisioning profile:** من صفحة [Profiles](https://developer.apple.com/account/resources/profiles) أنشئ profile من نوع
+   **App Store Connect**، واختر له التطبيق والشهادة. اجعل اسمه `MyApp_AppStore_Profile` واحفظ الملف على جهازك.
+3. **التطبيق في App Store Connect:** إذا لم يكن تطبيقك موجودا في [App Store Connect](https://appstoreconnect.apple.com)،
+   فأنشئه هناك. بعدها افتح صفحة App Information واحتفظ برقم **Apple ID**، وهو رقم التطبيق وليس حسابك.
 
 ## 4. إنشاء مفتاح الرفع
 
-في App Store Connect افتح **Users and Access ← Integrations ← App Store Connect API** وأنشئ مفتاحًا للفريق بصلاحية
-**App Manager**. نزّل الملف `AuthKey_XXXXXXXXXX.p8` فورًا، لأن Apple تسمح بتنزيله مرة واحدة فقط. واحفظ قيمتي **Key ID**
-و**Issuer ID**.
+يستخدم Azure هذا المفتاح لرفع التطبيق إلى Apple.
+
+1. في App Store Connect افتح **Users and Access ← Integrations ← App Store Connect API**.
+2. أنشئ مفتاحا للفريق بصلاحية **App Manager**.
+3. احفظ الملف `AuthKey_XXXXXXXXXX.p8` على جهازك فورا، لأن Apple تسمح بتنزيله مرة واحدة فقط.
+4. احتفظ بقيمتي **Key ID** و**Issuer ID**.
 
 ## 5. إعداد Azure DevOps
 
-**الملفات السرية:** من **Pipelines ← Library ← Secure files** ارفع:
+**الملفات السرية:** افتح **Pipelines ← Library ← Secure files** وارفع هذه الملفات:
 
 - `distribution.p12`
 - `MyApp_AppStore_Profile.mobileprovision`
-- `AuthKey_XXXXXXXXXX.p8` (بالاسم الأصلي للملف)
+- `AuthKey_XXXXXXXXXX.p8`، من دون تغيير اسمه
 
-**المتغيرات:** من **Pipelines ← Library** أنشئ variable group باسم `ios` وأضف إليها:
+**المتغيرات:** افتح **Pipelines ← Library** وأنشئ مجموعة متغيرات (variable group) باسم `ios`، ثم أضف إليها:
 
 | الاسم | القيمة |
 |---|---|
-| `CERT_PASSWORD` | كلمة مرور ملف `p12`. اضغط رمز القفل لتصبح سرية |
-| `APPLE_TEAM_ID` | رقم الفريق Team ID من صفحة Membership في حساب Apple Developer |
+| `CERT_PASSWORD` | كلمة مرور ملف `p12`. اضغط رمز القفل لإخفائها |
+| `APPLE_TEAM_ID` | رقم الفريق (Team ID) من صفحة Membership في حساب Apple Developer |
 | `BUNDLE_ID` | `com.example.myapp` |
-| `ASC_APP_ID` | رقم Apple ID للتطبيق (الخطوة 3) |
-| `ASC_API_KEY_ID` | قيمة Key ID (الخطوة 4) |
-| `ASC_API_ISSUER_ID` | قيمة Issuer ID (الخطوة 4) |
+| `ASC_APP_ID` | رقم Apple ID للتطبيق، من الخطوة 3 |
+| `ASC_API_KEY_ID` | قيمة Key ID، من الخطوة 4 |
+| `ASC_API_ISSUER_ID` | قيمة Issuer ID، من الخطوة 4 |
 
-سيتوقف أول تشغيل ليطلب إذنك باستخدام المتغيرات والملفات. افتح التشغيل واضغط **Permit**.
+**حماية ملفات التوقيع:** أي شخص يستطيع رفع branch إلى المشروع قد يصل إلى ملفات التوقيع. لمنع ذلك، اسمح باستخدامها من branch
+الإصدار فقط:
 
-**احمِ ملفات التوقيع:** يستطيع أي شخص يرفع branch أن يعدّل الـ pipeline داخله. لذلك افتح **Approvals and checks** في الـ
-variable group وفي كل ملف سري، وأضف **Branch control**، واسمح فقط بـ `refs/heads/release` (أو اسم branch الإصدار لديك).
+1. افتح مجموعة المتغيرات `ios`، ثم **Approvals and checks**.
+2. أضف **Branch control** واكتب فيه `refs/heads/release`، أو اسم branch الإصدار في مشروعك.
+3. كرر ذلك لكل ملف في Secure files.
 
-## 6. إضافة الملفات إلى مشروعك
+## 6. إضافة الملفات إلى المشروع
 
-1. انسخ الملفات الثلاثة المذكورة في الجدول الأول.
-2. في `ExportOptions.plist` ضع Team ID وbundle ID و**اسم** الـ profile كما يظهر في موقع Apple.
-3. في `azure-pipelines.yml` ضع اسم branch الإصدار وإصدار Flutter الذي تستخدمه واسم ملف الـ profile.
-4. تأكد أن bundle ID في `ios/Runner.xcodeproj` هو نفسه. هذا أسهل خطأ يمكن أن تقع فيه.
-5. في Azure DevOps اختر **Pipelines ← New pipeline**، ثم اختر مشروعك وملف `azure-pipelines.yml` الموجود.
+1. انسخ الملفات الثلاثة إلى أماكنها المذكورة في أول الدليل.
+2. في `ExportOptions.plist` اكتب Team ID وbundle ID واسم الـ profile. المطلوب هو **الاسم** الظاهر في موقع Apple، وليس اسم الملف.
+3. في `azure-pipelines.yml` اكتب اسم branch الإصدار، وإصدار Flutter الذي تستخدمه، واسم ملف الـ profile.
+4. تأكد أن bundle ID في `ios/Runner.xcodeproj` مطابق لما كتبته. هذا أكثر خطأ يسهل الوقوع فيه.
+5. في Azure DevOps افتح **Pipelines ← New pipeline**، ثم اختر مشروعك وملف `azure-pipelines.yml` الموجود فيه.
+
+في أول تشغيل سيتوقف Azure ويطلب إذنك لاستخدام المتغيرات والملفات. افتح صفحة التشغيل واضغط **Permit**.
 
 ## 7. إصدار نسخة جديدة
 
-1. ارفع رقم الإصدار في `pubspec.yaml`، مثل `version: 1.2.1+1`. ترى Apple الرقم `1.2.1`، أما رقم البناء فيأتي من رقم تشغيل
-   الـ pipeline، لذلك لا يُستخدم ما بعد `+` في iOS.
-2. ارفع التعديل إلى branch الإصدار، وسيبدأ التشغيل وحده.
-3. بعد انتهائه انتظر حتى تعالج Apple النسخة، ثم ستظهر في App Store Connect تحت **TestFlight**.
+1. ارفع رقم الإصدار في `pubspec.yaml`، مثل `version: 1.2.1+1`. يظهر لدى Apple الرقم `1.2.1` فقط. أما ما بعد `+` فلا يستخدمه
+   iOS هنا، لأن رقم البناء يأتي من رقم التشغيل في Azure.
+2. ارفع التعديل إلى branch الإصدار، وسيبدأ التشغيل تلقائيا.
+3. بعد انتهاء التشغيل تحتاج Apple إلى بعض الوقت لمعالجة النسخة، ثم تظهر في App Store Connect تحت **TestFlight**.
 
-هذا لا ينشر التطبيق في المتجر. عليك إرساله للمراجعة من App Store Connect.
+النسخة الآن على TestFlight فقط. لنشرها في المتجر، أرسلها للمراجعة من App Store Connect.
 
 ## أخطاء شائعة
 
-**خطآن ظهرا في التجارب الفعلية:**
+**خطآن واجهتهما فعلا:**
 
 | الخطأ | السبب والحل |
 |---|---|
-| `Provisioning profile "..." has app ID "...", which does not match the bundle ID "..."` | الـ bundle ID في مشروع Xcode يختلف عن الذي أُنشئ له الـ profile. إن كان تطبيقك منشورًا فأبقِ الـ bundle ID الأصلي، لأن تغييره يعني تطبيقًا جديدًا. |
-| `A required agreement is missing or has expired. (403)` أو `FORBIDDEN.REQUIRED_AGREEMENTS_MISSING_OR_EXPIRED` | الـ pipeline سليم. على **Account Holder** قبول آخر اتفاقية من [developer.apple.com/account](https://developer.apple.com/account) أو من صفحة **Business** في App Store Connect، ثم أعد التشغيل. |
+| `Provisioning profile "..." has app ID "...", which does not match the bundle ID "..."` | الـ bundle ID في مشروع Xcode مختلف عن المسجل في الـ profile. إذا كان تطبيقك منشورا، فلا تغير الـ bundle ID الأصلي، لأن Apple ستعده تطبيقا جديدا. |
+| `A required agreement is missing or has expired. (403)` أو `FORBIDDEN.REQUIRED_AGREEMENTS_MISSING_OR_EXPIRED` | المشكلة ليست في الـ pipeline. على **Account Holder** قبول آخر اتفاقية من [developer.apple.com/account](https://developer.apple.com/account) أو من صفحة **Business** في App Store Connect، وبعدها أعد التشغيل. |
 
 **أخطاء أخرى قد تواجهك:**
 
 | الخطأ | السبب والحل |
 |---|---|
-| `MAC verification failed` عند تثبيت الشهادة | كلمة المرور خاطئة، أو أُنشئ ملف `p12` من دون الخيارات الثلاثة في الخطوة 2. |
+| `MAC verification failed` عند تثبيت الشهادة | كلمة المرور خاطئة، أو أنك أنشأت ملف `p12` من دون الخيارات الثلاثة في الخطوة 2. |
 | `No signing certificate "iOS Distribution" found` | استخدم شهادة **Apple Distribution**، واكتب الاسم نفسه في `ExportOptions.plist`. |
-| توقف التشغيل عند 60 دقيقة | هذا حد الخطة المجانية في Azure. احذف الخطوات البطيئة أو اشترِ parallel job. |
+| توقف التشغيل بعد 60 دقيقة | هذا هو الحد في خطة Azure المجانية. احذف الخطوات البطيئة أو اشتر parallel job. |
 
 ## متطلبات Apple
 
 | | الآن | من أبريل 2027 |
 |---|---|---|
-| البناء باستخدام | Xcode 26 وiOS 26 SDK | Xcode 27 وiOS 27 SDK |
-| أقل إصدار iOS يدعمه تطبيقك | iOS 13 | iOS 15 |
+| أدوات البناء | Xcode 26 وiOS 26 SDK | Xcode 27 وiOS 27 SDK |
+| أقل إصدار iOS يدعمه التطبيق | iOS 13 | iOS 15 |
 
-مصدر عمود 2027 هو التحذيرات التي أعادتها Apple عند الرفع في ديسمبر 2026. راجع
-[صفحة المتطلبات القادمة](https://developer.apple.com/news/upcoming-requirements/) قبل الاعتماد عليه.
+أخذت متطلبات 2027 من تحذيرات ظهرت عند الرفع في ديسمبر 2026، لذلك راجع
+[صفحة المتطلبات القادمة](https://developer.apple.com/news/upcoming-requirements/) لدى Apple قبل الاعتماد عليها.
 
-سيختار الـ pipeline إصدار Xcode 27 تلقائيًا عندما يتوفر على الجهاز، وقد تحتاج إلى `vmImage` أحدث.
+عندما يتوفر Xcode 27 على أجهزة Azure سيختاره الـ pipeline تلقائيا، وقد تحتاج إلى `vmImage` أحدث.
 
-## للمحافظة على عمله
+## الصيانة الدورية
 
-- **الشهادة والـ profile:** لكليهما تاريخ انتهاء. جدّدهما قبل التاريخ الذي سجلته في الخطوة 2، ثم استبدل الملفات في Azure.
-  الشهادة الجديدة تحتاج إلى profile جديد أيضًا.
-- **اشتراك Apple:** يتوقف الرفع إن انتهى الاشتراك.
-- **Flutter:** عندما تحدّثه على جهازك، غيّر `flutterVersion` أيضًا.
+- **الشهادة والـ profile:** لكل منهما تاريخ انتهاء، والشهادة الجديدة تحتاج إلى profile جديد. أنشئ البديل قبل الموعد الذي أضفته إلى
+  تقويمك، ثم ضع الملفات الجديدة في Azure مكان القديمة.
+- **اشتراك Apple:** إذا انتهى الاشتراك توقف الرفع.
+- **إصدار Flutter:** بعد كل تحديث على جهازك، اكتب الإصدار الجديد في `flutterVersion`.
 
-## ما الذي جُرّب فعلًا
+## ما جربته وما لم أجربه
 
 - **نجح في 28 ديسمبر 2026:** اختيار Xcode وتثبيت Flutter والتوقيع اليدوي والبناء والتصدير والرفع إلى TestFlight.
-- **ما تغيّر بعد ذلك التشغيل:** حذفتُ رسائل الفحص وبعض خطوات التنظيف (ومنها حذف `Podfile.lock`، فإن كان في مشروعك فسيُستخدم)،
-  وأوقفتُ البناء من الـ pull requests، واختصرتُ تثبيت Flutter، وغيّرتُ أسماء المتغيرات. ورقم الـ profile يأتي الآن من مهمة
-  Azure بدل متغير كنت أحدّثه يدويًا. لم تُشغَّل هذه الملفات بصيغتها الحالية بعد.
-- **أوامر الشهادة:** جُرّبت على Windows مع OpenSSL 3.5 وشهادة تجريبية. أما التشغيل الناجح فاستخدم شهادة موجودة من قبل.
-- **خطوة قد لا تحتاجها:** ينفّذ الـ pipeline الأمر `flutter build ios` مرتين كما في النسخة المجرّبة. قد يوفّر حذف المرة الأولى
-  بعض الوقت، لكنني لم أجرّب ذلك.
+- **لم أجربه بعد:** الملفات بصيغتها الحالية، فقد عدلتها بعد ذلك التشغيل:
+  - حذفت رسائل الفحص وبعض خطوات التنظيف. ومنها خطوة كانت تحذف `Podfile.lock`، فإذا كان هذا الملف في مشروعك فسيستخدمه البناء.
+  - أوقفت البناء من الـ pull requests.
+  - اختصرت خطوات تثبيت Flutter وغيرت أسماء المتغيرات.
+  - أصبح رقم الـ profile يأتي من مهمة في Azure، وكنت أكتبه يدويا في متغير.
+- **أوامر الشهادة:** جربتها على Windows مع OpenSSL 3.5 وشهادة تجريبية. أما التشغيل الناجح فكان بشهادة موجودة من قبل.
+- **خطوة قد لا تحتاجها:** ينفذ الـ pipeline الأمر `flutter build ios` مرتين، كما في النسخة التي نجحت. ربما يوفر حذف المرة الأولى
+  بعض الوقت، لكنني لم أجرب ذلك.
 
 وجدت مشكلة أو طريقة أسهل؟ افتح Issue.
 
