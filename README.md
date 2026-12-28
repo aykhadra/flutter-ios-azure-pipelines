@@ -104,6 +104,10 @@ Note the **Key ID** and the **Issuer ID**.
 
 The first run stops and asks for permission to use the group and the files. Open the run and press **Permit**.
 
+**Protect the signing files:** anyone who can push a branch can change the pipeline in it. So on the variable group and
+on each secure file, open **Approvals and checks**, add **Branch control**, and allow only `refs/heads/release` (your
+release branch).
+
 ## 6. Add the files to your project
 
 1. Copy the three files from the table at the top.
@@ -164,7 +168,8 @@ I'd rather be exact about this:
 
 - **Ran successfully on 28 December 2026:** choosing Xcode, Flutter install, manual signing, archive, export, and the
   upload to TestFlight.
-- **Changed since that run:** I removed debug output and extra clean-up, shortened the Flutter install, and renamed
+- **Changed since that run:** I removed debug output and extra clean-up (including deleting `Podfile.lock`, so if you
+  commit one, it's used), turned off pull request builds, shortened the Flutter install, and renamed
   the variables. The profile ID now comes from the Azure task instead of a variable I kept by hand. These exact files haven't had their own run yet.
 - **Certificate commands:** checked on Windows with OpenSSL 3.5 and a dummy certificate. The successful run used a
   certificate that already existed.

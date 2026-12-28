@@ -3,6 +3,8 @@
 trigger:
   - release
 
+pr: none                           # never build pull requests with the signing files
+
 variables:
   - group: ios                     # see "Azure DevOps setup" in README.md
   - name: flutterVersion
@@ -51,7 +53,6 @@ jobs:
           flutter build ios --release --no-pub --no-codesign --build-number=$(buildNumber)
 
           cd ios
-          rm -rf Pods Podfile.lock
           pod install --repo-update
           cd ..
 
