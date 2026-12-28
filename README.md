@@ -122,7 +122,8 @@ release branch).
 
 1. Copy the three files from the table at the top.
 2. In `ExportOptions.plist`, set your Team ID, your bundle ID and the profile's **name**.
-3. In `azure-pipelines.yml`, set your release branch, your Flutter version and the profile's file name.
+3. In `azure-pipelines.yml`, set your release branch, your Flutter version, and the file names of the profile and
+   the upload key (`AuthKey_XXXXXXXXXX.p8`).
 4. Check that the bundle ID in `ios/Runner.xcodeproj` is the same one. This mismatch is the easiest mistake to make.
 5. In Azure DevOps, choose **Pipelines → New pipeline**, pick your repository, and select the existing
    `azure-pipelines.yml`.

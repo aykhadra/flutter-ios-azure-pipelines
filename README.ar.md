@@ -151,7 +151,8 @@ openssl x509 -in distribution.pem -noout -enddate
 
 1. انسخ الملفات الثلاثة إلى أماكنها المذكورة في أول الدليل.
 2. في `ExportOptions.plist` اكتب Team ID وbundle ID واسم الـ profile. المطلوب هو **الاسم** الظاهر في موقع Apple، وليس اسم الملف.
-3. في `azure-pipelines.yml` اكتب اسم branch الإصدار، وإصدار Flutter الذي تستخدمه، واسم ملف الـ profile.
+3. في `azure-pipelines.yml` اكتب اسم branch الإصدار، وإصدار Flutter الذي تستخدمه، واسم ملف الـ profile، واسم ملف مفتاح
+   الرفع (`AuthKey_XXXXXXXXXX.p8`).
 4. تأكد أن bundle ID في `ios/Runner.xcodeproj` مطابق لما كتبته. هذا أكثر خطأ يسهل الوقوع فيه.
 5. في Azure DevOps افتح **Pipelines ← New pipeline**، ثم اختر مشروعك وملف `azure-pipelines.yml` الموجود فيه.
 

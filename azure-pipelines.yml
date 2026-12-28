@@ -1,5 +1,5 @@
 # Builds a Flutter iOS app on a Microsoft-hosted Mac, signs it, and uploads it to TestFlight.
-# Change: the branch, the variable group name, flutterVersion and the profile file name.
+# Change: the branch, the variable group name, flutterVersion, and the file names of the profile and the upload key.
 trigger:
   - release
 
@@ -92,7 +92,7 @@ jobs:
       - task: DownloadSecureFile@1
         name: ascKey
         inputs:
-          secureFile: AuthKey_$(ASC_API_KEY_ID).p8
+          secureFile: AuthKey_XXXXXXXXXX.p8
 
       - script: |
           set -eo pipefail
@@ -115,7 +115,7 @@ jobs:
 
           # Also check the text, in case altool reports a failure but exits with 0.
           # Its success message contains "no errors", so that line is ignored.
-          if grep -viE "no errors" altool.log | grep -qiE "error|failed"; then
+          if grep -viE "no errors" altool.log | grep -iE "error|failed" > /dev/null; then
             echo "##vso[task.logissue type=error]Upload failed, see the log above"
             exit 1
           fi
