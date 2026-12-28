@@ -126,7 +126,7 @@ openssl x509 -in distribution.pem -noout -enddate
 **الملفات السرية:** افتح **Pipelines ← Library ← Secure files** وارفع هذه الملفات:
 
 - ملف الشهادة: `distribution.p12`
-- ملف الـ profile: `MyApp_AppStore_Profile.mobileprovision`
+- ملف التوقيع: `MyApp_AppStore_Profile.mobileprovision`
 - مفتاح الرفع: `AuthKey_XXXXXXXXXX.p8`، من دون تغيير اسمه
 
 **المتغيرات:** افتح **Pipelines ← Library** وأنشئ مجموعة متغيرات (variable group) باسم `ios`، ثم أضف إليها:
