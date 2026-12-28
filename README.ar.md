@@ -2,7 +2,7 @@
 
 # رفع تطبيق Flutter إلى TestFlight من Windows
 
-[English](README.md)
+[النسخة الإنجليزية](README.md)
 
 هذا الدليل لمن يطور تطبيقات Flutter على Windows ولا يملك جهاز Mac. تجهز ملفات التوقيع مرة واحدة، وبعدها يتولى Azure DevOps
 بناء كل إصدار جديد وتوقيعه ورفعه إلى TestFlight، على جهاز Mac توفره Microsoft.
@@ -105,9 +105,9 @@ openssl x509 -in distribution.pem -noout -enddate
 
 ## 3. إعداد التطبيق لدى Apple
 
-1. **App ID:** من صفحة [Identifiers](https://developer.apple.com/account/resources/identifiers) أضف bundle ID لتطبيقك، مثل
+1. **معرف التطبيق (App ID):** من صفحة [Identifiers](https://developer.apple.com/account/resources/identifiers) أضف bundle ID لتطبيقك، مثل
    `com.example.myapp`، واختر الصلاحيات التي يستخدمها التطبيق.
-2. **Provisioning profile:** من صفحة [Profiles](https://developer.apple.com/account/resources/profiles) أنشئ profile من نوع
+2. **ملف التوقيع (Provisioning profile):** من صفحة [Profiles](https://developer.apple.com/account/resources/profiles) أنشئ profile من نوع
    **App Store Connect**، واختر له التطبيق والشهادة. اجعل اسمه `MyApp_AppStore_Profile` واحفظ الملف على جهازك.
 3. **التطبيق في App Store Connect:** إذا لم يكن تطبيقك موجودا في [App Store Connect](https://appstoreconnect.apple.com)،
    فأنشئه هناك. بعدها افتح صفحة App Information واحتفظ برقم **Apple ID**، وهو رقم التطبيق وليس حسابك.
@@ -125,9 +125,9 @@ openssl x509 -in distribution.pem -noout -enddate
 
 **الملفات السرية:** افتح **Pipelines ← Library ← Secure files** وارفع هذه الملفات:
 
-- `distribution.p12`
-- `MyApp_AppStore_Profile.mobileprovision`
-- `AuthKey_XXXXXXXXXX.p8`، من دون تغيير اسمه
+- ملف الشهادة: `distribution.p12`
+- ملف الـ profile: `MyApp_AppStore_Profile.mobileprovision`
+- مفتاح الرفع: `AuthKey_XXXXXXXXXX.p8`، من دون تغيير اسمه
 
 **المتغيرات:** افتح **Pipelines ← Library** وأنشئ مجموعة متغيرات (variable group) باسم `ios`، ثم أضف إليها:
 
