@@ -45,13 +45,13 @@ openssl req -new -newkey rsa:2048 -nodes -keyout private.key -out ios.certSignin
 **احصل على الشهادة من Apple:** افتح صفحة [Certificates](https://developer.apple.com/account/resources/certificates)
 واضغط **+** ثم اختر **Apple Distribution**. ارفع الملف `ios.certSigningRequest` ونزّل الشهادة باسم `distribution.cer`.
 
-> تسمح Apple بشهادة Apple Distribution واحدة لكل فريق. إن كانت لدى فريقك شهادة فلا تُلغها، بل اطلب ملف `.p12` الخاص بها
+> تسمح Apple بشهادة Apple Distribution واحدة لكل فريق. إن كانت لدى فريقك شهادة فلا تُلغها، بل اطلب ملف `p12` الخاص بها
 > وكلمة مروره، وانتقل إلى الخطوة 3.
 
 **نزّل شهادة Apple الوسيطة** (Worldwide Developer Relations، الإصدار **G3**) من
 [صفحة شهادات Apple](https://www.apple.com/certificateauthority/) باسم `AppleWWDRCAG3.cer`.
 
-**اجمع كل ذلك في ملف `.p12` واحد:**
+**اجمع كل ذلك في ملف `p12` واحد:**
 
 </div>
 
@@ -67,7 +67,7 @@ openssl pkcs12 -export -inkey private.key -in distribution.pem -certfile AppleWW
 <div dir="rtl">
 
 اختر كلمة مرور عندما يطلبها الأمر. الخيارات الثلاثة في السطر الأوسط مهمة: من دونها يستخدم OpenSSL 3 تشفيرًا أحدث قد يرفضه
-جهاز Mac برسالة "MAC verification failed".
+جهاز Mac برسالة `MAC verification failed`.
 
 **تأكد من الملف واعرف تاريخ انتهاء الشهادة:**
 
@@ -80,7 +80,7 @@ openssl x509 -in distribution.pem -noout -enddate
 
 <div dir="rtl">
 
-سجّل تاريخ الانتهاء في تقويمك. احفظ `private.key` وملف `.p12` في مكان آمن، ولا تضعهما في Git أبدًا.
+سجّل تاريخ الانتهاء في تقويمك. احفظ `private.key` وملف `p12` في مكان آمن، ولا تضعهما في Git أبدًا.
 
 ## 3. إعداد التطبيق عند Apple
 
@@ -109,7 +109,7 @@ openssl x509 -in distribution.pem -noout -enddate
 
 | الاسم | القيمة |
 |---|---|
-| `CERT_PASSWORD` | كلمة مرور ملف `.p12`. اضغط رمز القفل لتصبح سرية |
+| `CERT_PASSWORD` | كلمة مرور ملف `p12`. اضغط رمز القفل لتصبح سرية |
 | `APPLE_TEAM_ID` | رقم الفريق Team ID من صفحة Membership في حساب Apple Developer |
 | `BUNDLE_ID` | `com.example.myapp` |
 | `ASC_APP_ID` | رقم Apple ID للتطبيق (الخطوة 3) |
@@ -151,7 +151,7 @@ variable group وفي كل ملف سري، وأضف **Branch control**، واس�
 
 | الخطأ | السبب والحل |
 |---|---|
-| `MAC verification failed` عند تثبيت الشهادة | كلمة المرور خاطئة، أو أُنشئ ملف `.p12` من دون الخيارات الثلاثة في الخطوة 2. |
+| `MAC verification failed` عند تثبيت الشهادة | كلمة المرور خاطئة، أو أُنشئ ملف `p12` من دون الخيارات الثلاثة في الخطوة 2. |
 | `No signing certificate "iOS Distribution" found` | استخدم شهادة **Apple Distribution**، واكتب الاسم نفسه في `ExportOptions.plist`. |
 | توقف التشغيل عند 60 دقيقة | هذا حد الخطة المجانية في Azure. احذف الخطوات البطيئة أو اشترِ parallel job. |
 
