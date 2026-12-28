@@ -1,5 +1,7 @@
 # Ship a Flutter iOS app to TestFlight from Windows
 
+[العربية](README.ar.md)
+
 You don't need a Mac. You create the signing certificate on Windows, and Azure DevOps builds, signs and uploads the app
 on a Mac that Microsoft hosts.
 
@@ -177,3 +179,5 @@ I'd rather be exact about this:
   save time, but I haven't tried it.
 
 Found a problem or an easier way? Open an issue.
+
+Licence: [MIT](LICENSE)
