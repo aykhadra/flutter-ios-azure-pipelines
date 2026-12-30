@@ -28,8 +28,8 @@ flowchart LR
 
 - An **Apple Developer Program** membership (paid, yearly).
 - The **Account Holder** or **Admin** role in it. Without one, you'll need to ask someone who has it for steps 2 to 4.
-- An **Azure DevOps** organization and project, with your Flutter code in it. A new organization may first have to
-  [request the free hosted agents](https://learn.microsoft.com/azure/devops/pipelines/licensing/concurrent-jobs).
+- An **Azure DevOps** organization and project, with your Flutter code in it. A new organization first has to
+  link an Azure subscription to [get the free build minutes](https://learn.microsoft.com/azure/devops/pipelines/licensing/concurrent-jobs).
 - On Windows: Flutter, and **OpenSSL**. Git for Windows already includes OpenSSL, so run the commands below in
   **Git Bash**.
 

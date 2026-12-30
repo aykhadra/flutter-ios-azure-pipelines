@@ -36,8 +36,8 @@ flowchart RL
 
 - اشتراك في **Apple Developer Program**، وهو اشتراك سنوي مدفوع.
 - صلاحية **Account Holder** أو **Admin** في هذا الاشتراك. إذا لم تكن لديك، فاطلب ممن يملكها تنفيذ الخطوات 2 و3 و4.
-- مشروع على **Azure DevOps** فيه كود التطبيق. إذا كان حسابك جديدا، فقد يلزمك أولا
-  [طلب تفعيل الأجهزة المجانية](https://learn.microsoft.com/azure/devops/pipelines/licensing/concurrent-jobs).
+- مشروع على **Azure DevOps** فيه كود التطبيق. إذا كان حسابك جديدا، فاربطه أولا
+  باشتراك Azure (Azure subscription) حتى [تحصل على الدقائق المجانية](https://learn.microsoft.com/azure/devops/pipelines/licensing/concurrent-jobs).
 - برنامج Flutter و**OpenSSL** على جهازك. يأتي OpenSSL مع Git for Windows، لذلك اكتب كل أوامر هذا الدليل في **Git Bash**.
 
 ## 2. إنشاء شهادة التوقيع
@@ -160,7 +160,7 @@ openssl x509 -in distribution.pem -noout -enddate
 
 ## 7. إصدار نسخة جديدة
 
-1. ارفع رقم الإصدار في `pubspec.yaml`، مثل `version: 1.2.1+1`. يظهر لدى Apple الرقم `1.2.1` فقط. أما ما بعد `+` فلا يستخدمه
+1. زد رقم الإصدار في `pubspec.yaml`، مثل `version: 1.2.1+1`. يظهر لدى Apple الرقم `1.2.1` فقط. أما ما بعد `+` فلا يستخدمه
    iOS هنا، لأن رقم البناء يأتي من رقم التشغيل في Azure.
 2. ارفع التعديل إلى branch الإصدار، وسيبدأ التشغيل تلقائيا.
 3. بعد انتهاء التشغيل تحتاج Apple إلى بعض الوقت لمعالجة النسخة، ثم تظهر في App Store Connect تحت **TestFlight**.
